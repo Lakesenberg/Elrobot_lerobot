@@ -27,7 +27,7 @@ from lerobot.robots import (  # noqa: F401
 )
 from lerobot.teleoperators import (
     gamepad,  # noqa: F401
-    sevendof_leader,  # noqa: F401
+    elrobot_leader,  # noqa: F401
     so_leader,  # noqa: F401
 )
 

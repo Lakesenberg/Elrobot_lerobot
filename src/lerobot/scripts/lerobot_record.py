@@ -105,7 +105,7 @@ from lerobot.robots import (  # noqa: F401
     make_robot_from_config,
     omx_follower,
     reachy2,
-    sevendof_follower,
+    elrobot_follower,
     so_follower,
     unitree_g1,
 )
@@ -118,7 +118,7 @@ from lerobot.teleoperators import (  # noqa: F401
     make_teleoperator_from_config,
     omx_leader,
     reachy2_teleoperator,
-    sevendof_leader,
+    elrobot_leader,
     so_leader,
 )
 from lerobot.teleoperators.keyboard.teleop_keyboard import KeyboardTeleop

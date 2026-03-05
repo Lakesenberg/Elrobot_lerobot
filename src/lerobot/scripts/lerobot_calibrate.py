@@ -42,7 +42,7 @@ from lerobot.robots import (  # noqa: F401
     lekiwi,
     make_robot_from_config,
     omx_follower,
-    sevendof_follower,
+    elrobot_follower,
     so_follower,
 )
 from lerobot.teleoperators import (  # noqa: F401
@@ -53,7 +53,7 @@ from lerobot.teleoperators import (  # noqa: F401
     koch_leader,
     make_teleoperator_from_config,
     omx_leader,
-    sevendof_leader,
+    elrobot_leader,
     so_leader,
 )
 from lerobot.utils.import_utils import register_third_party_plugins

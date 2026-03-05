@@ -65,8 +65,8 @@ from lerobot.policies.sac.modeling_sac import SACPolicy
 from lerobot.processor import TransitionKey
 from lerobot.rl.process import ProcessSignalHandler
 from lerobot.rl.queue import get_last_item_from_queue
-from lerobot.robots import sevendof_follower, so_follower  # noqa: F401
-from lerobot.teleoperators import gamepad, sevendof_leader, so_leader  # noqa: F401
+from lerobot.robots import elrobot_follower, so_follower  # noqa: F401
+from lerobot.teleoperators import gamepad, elrobot_leader, so_leader  # noqa: F401
 from lerobot.teleoperators.utils import TeleopEvents
 from lerobot.transport import services_pb2, services_pb2_grpc
 from lerobot.transport.utils import (

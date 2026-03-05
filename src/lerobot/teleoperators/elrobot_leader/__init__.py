@@ -14,5 +14,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .config_sevendof_leader import SevenDofLeaderConfig
-from .sevendof_leader import SevenDofLeader
+from .config_elrobot_leader import ElrobotLeaderConfig
+from .elrobot_leader import ElrobotLeader

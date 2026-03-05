@@ -17,26 +17,32 @@
 import logging
 import time
 
+import numpy as np
+
 from lerobot.motors import Motor, MotorCalibration, MotorNormMode
-from lerobot.motors.feetech import (
-    FeetechMotorsBus,
-    OperatingMode,
-)
+from lerobot.motors.feetech import FeetechMotorsBus, OperatingMode
 from lerobot.utils.decorators import check_if_already_connected, check_if_not_connected
 
 from ..teleoperator import Teleoperator
-from .config_sevendof_leader import SevenDofLeaderConfig
+from .config_elrobot_leader import ElrobotLeaderConfig
 
 logger = logging.getLogger(__name__)
 
 
-class SevenDofLeader(Teleoperator):
-    """Eight-motor Feetech leader (joint_1..joint_7 + gripper) for teleoperation."""
+class ElrobotLeader(Teleoperator):
+    """
+    Elrobot eight-motor Feetech leader arm (joint_1..joint_7 + gripper) for teleoperation.
 
-    config_class = SevenDofLeaderConfig
-    name = "seven_dof_leader"
+    Joint limits are derived from elrobot_follower.urdf:
+      - joint_1~4, 6 : ±90°   (rev_motor_01~04, 06 | ±1.5708 rad)
+      - joint_5, 7   : ±170°  (rev_motor_05, 07   | ±2.9671 rad, near-full-turn)
+      - gripper       : 0~100  (normalized open/close)
+    """
 
-    def __init__(self, config: SevenDofLeaderConfig):
+    config_class = ElrobotLeaderConfig
+    name = "elrobot_leader"
+
+    def __init__(self, config: ElrobotLeaderConfig):
         super().__init__(config)
         self.config = config
         norm_mode_body = MotorNormMode.DEGREES if config.use_degrees else MotorNormMode.RANGE_M100_100
@@ -72,10 +78,10 @@ class SevenDofLeader(Teleoperator):
         self.bus.connect()
         if not self.is_calibrated and calibrate:
             logger.info(
-                "Mismatch between calibration values in the motor and the calibration file or no calibration file found"
+                "Mismatch between calibration values in the motor and the calibration file "
+                "or no calibration file found"
             )
             self.calibrate()
-
         self.configure()
         logger.info(f"{self} connected.")
 
@@ -86,7 +92,8 @@ class SevenDofLeader(Teleoperator):
     def calibrate(self) -> None:
         if self.calibration:
             user_input = input(
-                f"Press ENTER to use provided calibration file associated with the id {self.id}, or type 'c' and press ENTER to run calibration: "
+                f"Press ENTER to use provided calibration file associated with the id {self.id}, "
+                "or type 'c' and press ENTER to run calibration: "
             )
             if user_input.strip().lower() != "c":
                 logger.info(f"Writing calibration file associated with the id {self.id} to the motors")
@@ -101,6 +108,7 @@ class SevenDofLeader(Teleoperator):
         input(f"Move {self} to the middle of its range of motion and press ENTER....")
         homing_offsets = self.bus.set_half_turn_homings()
 
+        # joint_5 and joint_7 are near-full-turn (±170°)
         full_turn_motor = self.config.full_turn_motor
         unknown_range_motors = [motor for motor in self.bus.motors if motor != full_turn_motor]
         print(
@@ -139,9 +147,18 @@ class SevenDofLeader(Teleoperator):
 
     @check_if_not_connected
     def get_action(self) -> dict[str, float]:
+        """Read current joint positions and clip to URDF limits (degrees mode only)."""
         start = time.perf_counter()
         action = self.bus.sync_read("Present_Position")
         action = {f"{motor}.pos": val for motor, val in action.items()}
+
+        # Apply URDF joint limits when using degrees mode
+        if self.config.use_degrees and self.config.joint_limits:
+            for joint, (lo, hi) in self.config.joint_limits.items():
+                key = f"{joint}.pos"
+                if key in action:
+                    action[key] = float(np.clip(action[key], lo, hi))
+
         dt_ms = (time.perf_counter() - start) * 1e3
         logger.debug(f"{self} read action: {dt_ms:.1f}ms")
         return action

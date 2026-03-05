@@ -14,24 +14,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from dataclasses import dataclass
-
-from ..config import TeleoperatorConfig
-
-
-@dataclass
-class SevenDofLeaderConfigBase:
-    """Base configuration for eight-motor Feetech leader (joint_1..joint_7 + gripper)."""
-
-    port: str
-
-    use_degrees: bool = False
-
-    # Joint that can rotate 360°; range fixed 0~4095 during calibration.
-    full_turn_motor: str = "joint_6"
-
-
-@TeleoperatorConfig.register_subclass("seven_dof_leader")
-@dataclass
-class SevenDofLeaderConfig(TeleoperatorConfig, SevenDofLeaderConfigBase):
-    pass
+from .config_elrobot_follower import ElrobotFollowerConfig
+from .elrobot_follower import ElrobotFollower
