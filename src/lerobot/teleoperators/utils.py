@@ -53,6 +53,10 @@ def make_teleoperator_from_config(config: TeleoperatorConfig) -> Teleoperator:
         from .so_leader import SO101Leader
 
         return SO101Leader(config)
+    elif config.type == "seven_dof_leader":
+        from .sevendof_leader import SevenDofLeader
+
+        return SevenDofLeader(config)
     elif config.type == "mock_teleop":
         from tests.mocks.mock_teleop import MockTeleop
 
